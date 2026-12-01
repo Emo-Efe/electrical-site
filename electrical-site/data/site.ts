@@ -4,11 +4,8 @@ export const site = {
   shortName: "Bensheilla",
   tagline: "Electrician's First Choice",
   role: "Major distributor",
-  phoneDisplay: "+234 707 198 6599",
-  phoneTel: "+2347071986599",
-  whatsapp: "2347071986599", // country code, no + and no leading 0
-  email: "bb572998ss@outlook.com",
-  address: "Blk. D, D9, Geda Ojo Alaba Int'l. Market, Ojo, Lagos, Nigeria",
+  email: "sales@bensheilla.com",
+  address: "D10, GEDA PLAZA, OJO IGEDE ROAD, OJO, LAGOS NIGERIA",
   brands: ["Purechem Cable & Wires Limited"],
 };
 

@@ -22,11 +22,6 @@ export default function Footer() {
           <address className="mt-3 space-y-2 not-italic text-white/80">
             <p>{site.address}</p>
             <p>
-              <a href={`tel:${site.phoneTel}`} className="underline hover:text-white">
-                {site.phoneDisplay}
-              </a>
-            </p>
-            <p>
               <a href={`mailto:${site.email}`} className="underline hover:text-white">
                 {site.email}
               </a>

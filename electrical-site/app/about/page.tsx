@@ -72,11 +72,6 @@ export default function AboutPage() {
           <aside className="h-fit rounded bg-[#0F1B2D] p-6 text-white">
             <h2 className="text-lg font-semibold">Find us</h2>
             <p className="mt-3 text-white/80">{site.address}</p>
-            <p className="mt-4">
-              <a href={`tel:${site.phoneTel}`} className="underline">
-                {site.phoneDisplay}
-              </a>
-            </p>
             <p className="mt-4 text-white/80">Serving customers across Nigeria.</p>
             <p className="mt-5 font-semibold text-[#F5C400]">{site.tagline}</p>
             <Link

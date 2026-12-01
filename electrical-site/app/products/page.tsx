@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { categories } from "@/data/products";
 import { site } from "@/data/site";
@@ -6,13 +7,8 @@ import { site } from "@/data/site";
 export const metadata: Metadata = {
   title: `Products | ${site.name}`,
   description:
-    "Electrical cables, switches and sockets, breakers and distribution boards, and lighting. Ask for prices and availability.",
+    "Electrical cables, power distribution, switches and accessories, lighting, solar accessories and building materials. Ask for prices and availability.",
 };
-
-function enquiryLink(productName: string) {
-  const text = `Hello ${site.shortName}, I would like to ask about: ${productName}`;
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
-}
 
 export default function ProductsPage() {
   return (
@@ -20,7 +16,7 @@ export default function ProductsPage() {
       <div className="mx-auto max-w-5xl">
         <h1 className="text-3xl font-bold md:text-4xl">Our products</h1>
         <p className="mt-3 max-w-xl text-[#0F1B2D]/75">
-          Browse what we supply and message us for prices, sizes and
+          Browse what we supply and send us an enquiry for prices, sizes and
           availability.
         </p>
 
@@ -64,14 +60,12 @@ export default function ProductsPage() {
                   <div className="flex flex-1 flex-col p-4">
                     <h3 className="text-lg font-semibold">{p.name}</h3>
                     <p className="mt-1 flex-1 text-[#0F1B2D]/75">{p.description}</p>
-                    <a
-                      href={enquiryLink(p.name)}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <Link
+                      href={`/contact?product=${encodeURIComponent(p.name)}`}
                       className="mt-4 inline-block rounded bg-[#0F1B2D] px-4 py-2 text-center font-semibold text-white hover:bg-[#1c2d47]"
                     >
                       Ask about this
-                    </a>
+                    </Link>
                   </div>
                 </li>
               ))}

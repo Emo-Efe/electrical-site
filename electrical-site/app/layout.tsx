@@ -3,7 +3,6 @@ import { Barlow } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import WhatsAppButton from "@/components/WhatsAppButton";
 import { site } from "@/data/site";
 
 const barlow = Barlow({
@@ -29,7 +28,6 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
-        <WhatsAppButton />
       </body>
     </html>
   );

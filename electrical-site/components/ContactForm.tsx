@@ -1,26 +1,60 @@
 "use client";
 
 import { useState } from "react";
-import { site } from "@/data/site";
+import { useSearchParams } from "next/navigation";
 
 const inputClass =
   "mt-1 w-full rounded border border-[#0F1B2D]/30 bg-white px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1B9AD6]";
 
-export default function ContactForm() {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [need, setNeed] = useState("");
+type Status = "idle" | "sending" | "success" | "error";
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+export default function ContactForm() {
+  const params = useSearchParams();
+  const product = params.get("product") ?? "";
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [message, setMessage] = useState(
+    product ? `I would like to ask about: ${product}.` : ""
+  );
+  const [company, setCompany] = useState(""); // honeypot, left empty by real visitors
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState("");
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const lines = [
-      `Hello ${site.shortName}, I would like a quote.`,
-      `Name: ${name}`,
-      phone ? `Phone: ${phone}` : "",
-      `I need: ${need}`,
-    ].filter(Boolean);
-    const url = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    setStatus("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, phone, product, message, company }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Something went wrong. Please try again.");
+        setStatus("error");
+        return;
+      }
+      setStatus("success");
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+      setStatus("error");
+    }
+  }
+
+  if (status === "success") {
+    return (
+      <div className="rounded border-l-4 border-[#3B9C5A] bg-[#EEF1F5] p-5" role="status">
+        <h3 className="text-lg font-semibold">Message sent</h3>
+        <p className="mt-2 text-[#0F1B2D]/80">
+          Thank you. We have received your enquiry and will get back to you
+          using the details you gave us.
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -30,30 +64,46 @@ export default function ContactForm() {
         <input id="name" required value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
       </div>
       <div>
-        <label htmlFor="phone" className="font-medium">Phone number (optional)</label>
-        <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
+        <label htmlFor="email" className="font-medium">Email address</label>
+        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
       </div>
       <div>
-        <label htmlFor="need" className="font-medium">What do you need?</label>
+        <label htmlFor="phone" className="font-medium">Phone number</label>
+        <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
+        <p className="mt-1 text-sm text-[#0F1B2D]/65">Please give at least an email or a phone number.</p>
+      </div>
+      <div>
+        <label htmlFor="message" className="font-medium">What do you need?</label>
         <textarea
-          id="need"
+          id="message"
           required
           rows={5}
-          value={need}
-          onChange={(e) => setNeed(e.target.value)}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
           placeholder="Products, sizes and quantities"
           className={inputClass}
         />
       </div>
+
+      {/* Honeypot field: hidden from people, visible to bots */}
+      <div aria-hidden="true" className="absolute left-[-9999px]">
+        <label htmlFor="company">Company</label>
+        <input id="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
+      </div>
+
+      {status === "error" && (
+        <p className="rounded border-l-4 border-[#E02B2B] bg-[#E02B2B]/10 p-3 text-[#7a1010]" role="alert">
+          {error}
+        </p>
+      )}
+
       <button
         type="submit"
-        className="rounded bg-[#F5C400] px-6 py-3 font-semibold text-[#0F1B2D] hover:bg-[#ffd633] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F1B2D]"
+        disabled={status === "sending"}
+        className="rounded bg-[#F5C400] px-6 py-3 font-semibold text-[#0F1B2D] hover:bg-[#ffd633] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F1B2D]"
       >
-        Send on WhatsApp
+        {status === "sending" ? "Sending..." : "Send message"}
       </button>
-      <p className="text-sm text-[#0F1B2D]/65">
-        This opens WhatsApp with your message ready to send.
-      </p>
     </form>
   );
 }

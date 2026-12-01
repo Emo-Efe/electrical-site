@@ -1,13 +1,14 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: `Contact | ${site.name}`,
-  description: `Request a quote or ask about electrical products. Visit us at ${site.address}.`,
+  description: `Send an enquiry or request a quote. Visit us at ${site.address}.`,
 };
 
-const mapQuery = encodeURIComponent("Geda Ojo Alaba International Market, Ojo, Lagos, Nigeria");
+const mapQuery = encodeURIComponent("D10, GEDA PLAZA, OJO IGEDE ROAD, OJO, LAGOS NIGERIA");
 
 export default function ContactPage() {
   return (
@@ -22,12 +23,6 @@ export default function ContactPage() {
           <div>
             <h2 className="text-xl font-semibold">Get in touch</h2>
             <address className="mt-4 space-y-4 not-italic">
-              <p>
-                <span className="block font-medium">Phone and WhatsApp</span>
-                <a href={`tel:${site.phoneTel}`} className="underline hover:text-[#1B9AD6]">
-                  {site.phoneDisplay}
-                </a>
-              </p>
               <p>
                 <span className="block font-medium">Email</span>
                 <a href={`mailto:${site.email}`} className="underline hover:text-[#1B9AD6]">
@@ -50,9 +45,11 @@ export default function ContactPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold">Request a quote</h2>
+            <h2 className="text-xl font-semibold">Send us a message</h2>
             <div className="mt-4">
-              <ContactForm />
+              <Suspense fallback={null}>
+                <ContactForm />
+              </Suspense>
             </div>
           </div>
         </div>
