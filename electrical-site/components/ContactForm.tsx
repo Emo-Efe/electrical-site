@@ -11,13 +11,17 @@ type Status = "idle" | "sending" | "success" | "error";
 export default function ContactForm() {
   const params = useSearchParams();
   const product = params.get("product") ?? "";
+  const items = (params.get("items") ?? "").split("|").filter(Boolean);
+  const initialMessage = items.length
+    ? `I would like a quotation for:\n${items.map((i) => `- ${i}`).join("\n")}\n\nSizes and quantities: `
+    : product
+      ? `I would like to ask about: ${product}.`
+      : "";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState(
-    product ? `I would like to ask about: ${product}.` : ""
-  );
+  const [message, setMessage] = useState(initialMessage);
   const [company, setCompany] = useState(""); // honeypot, left empty by real visitors
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
@@ -77,7 +81,7 @@ export default function ContactForm() {
         <textarea
           id="message"
           required
-          rows={5}
+          rows={items.length ? 10 : 5}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Products, sizes and quantities"

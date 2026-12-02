@@ -40,7 +40,7 @@ async function handleContact(request, env) {
   const email = clean(data.email, 150);
   const phone = clean(data.phone, 40);
   const product = clean(data.product, 150);
-  const message = String(data.message ?? "").trim().slice(0, 3000);
+  const message = String(data.message ?? "").trim().slice(0, 5000);
 
   if (!name || !message) {
     return json({ error: "Please enter your name and message." }, 400);
