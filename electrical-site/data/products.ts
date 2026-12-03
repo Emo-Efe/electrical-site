@@ -24,6 +24,8 @@ export type Category = {
   title: string;
   overview?: string[];
   recommendation?: string;
+  /** Shown as "For an accurate quotation, tell us: ..." */
+  orderNote?: string;
   groups?: Group[];
   comingSoon?: boolean;
   /** Show a photo beside each section (used by Wires and cables only) */
@@ -350,9 +352,6 @@ const conduit: Category = {
       items: withNotes(
         ["Terminal blocks", "Connecting electrical conductors"],
         ["Connector strips", "Secure conductor connections"],
-        ["Cable lugs", "Cable termination"],
-        ["Aluminium lugs", "Aluminium conductor termination"],
-        ["Bi-metallic lugs", "Connecting aluminium conductors to copper-compatible terminals"],
         ["Cable ferrules", "Terminating stranded conductors"],
         ["Heat shrink tubes", "Electrical insulation and protection"],
         ["Insulation tapes", "Electrical insulation and identification"],
@@ -405,22 +404,434 @@ const power: Category = {
   slug: "power-and-distribution",
   title: "Power and distribution materials",
   overview: [
-    "Switchgear, protection and distribution equipment for homes, businesses and industrial sites.",
+    "Distribution boards, panels and related equipment for homes, businesses and industrial sites.",
   ],
   groups: [
     {
-      name: "Power and distribution equipment",
-      items: [
-        { name: "MCBs" },
-        { name: "MCCBs" },
-        { name: "Changeover switches" },
-        { name: "Contactors" },
-        { name: "Fuse bases" },
-        { name: "Distribution boards" },
-        { name: "Panels" },
-        { name: "Other protection equipment" },
-        { name: "Hisense power transformer", note: "Ask for ratings and availability" },
-      ],
+      name: "Distribution equipment",
+      items: list("Distribution boards", "Panels", "Fuse bases"),
+    },
+  ],
+};
+
+const protection: Category = {
+  slug: "protection",
+  title: "Protection devices",
+  overview: [
+    "We supply electrical protection and control equipment for residential installations, commercial buildings, industrial facilities, power distribution systems and construction projects, chosen for safety, performance and durability.",
+    "Tell us the rating and quantity you need and we will quote.",
+  ],
+  groups: [
+    {
+      name: "Circuit protection and control",
+      items: withNotes(
+        ["MCBs", "Miniature circuit breakers"],
+        ["MCCBs", "Moulded case circuit breakers"],
+        ["ACBs", "Air circuit breakers"],
+        ["RCCBs", "Residual current circuit breakers"],
+        ["AC circuit breakers", "Ask for ratings"],
+        ["DC circuit breakers", "Ask for ratings"],
+        ["Changeover switches", "Switch between mains and generator supply"],
+        ["Magnetic contactors", "Switching and control of electrical loads"],
+        ["Thermal overload relays", "Protection for motors and equipment"],
+        ["Industrial control accessories", "Ask for what you need"]
+      ),
+    },
+  ],
+};
+
+const transformers: Category = {
+  slug: "transformers",
+  title: "Transformers",
+  overview: [
+    "We supply and source power transformers for voltage conversion and electrical distribution in residential estates, commercial buildings, industrial plants, substations and utility projects.",
+    "Capacities, voltages and configurations can be supplied according to project requirements.",
+  ],
+  recommendation:
+    "Only qualified and authorised electrical personnel should install, test, operate or maintain high-voltage transformer equipment.",
+  orderNote:
+    "the capacity (kVA or MVA), the primary and secondary voltage, single or three phase, copper or aluminium winding, the cooling arrangement, vector group, impedance, tap changer type, the installation environment, any protection accessories you need, and the standards and test documents you require.",
+  groups: [
+    {
+      name: "Hisense power transformer",
+      items: [{ name: "Hisense power transformer", note: "Ask for ratings and availability" }],
+    },
+    {
+      name: "Distribution transformers",
+      description:
+        "Reduce medium-voltage supply to the lower voltage used by homes, businesses and industry. Typical voltages are 11 kV / 0.415 kV and 33 kV / 0.415 kV, with other configurations on request.",
+      labelPrefix: "Distribution transformer",
+      items: list("25 kVA", "50 kVA", "100 kVA", "200 kVA", "300 kVA", "500 kVA", "1,000 kVA", "1,500 kVA", "2,500 kVA"),
+    },
+    {
+      name: "Power transformers",
+      description:
+        "High-capacity transformers for transmission networks, utility substations, industrial plants and major infrastructure. The typical voltage is 33 kV / 11 kV, with other configurations to engineering requirements.",
+      labelPrefix: "Power transformer",
+      items: list("2.5 MVA", "5 MVA", "7.5 MVA", "10 MVA", "15 MVA", "20 MVA", "25 MVA", "30 MVA"),
+    },
+    {
+      name: "Step-down transformers",
+      description: "Reduce a higher voltage to the operating voltage your equipment or network needs.",
+      labelPrefix: "Step-down transformer",
+      items: list("11 kV to 415 V", "33 kV to 415 V", "11 kV to 400 V", "33 kV to 11 kV", "Custom voltage conversion"),
+    },
+    {
+      name: "Step-up transformers",
+      description:
+        "Increase voltage for efficient power transmission, including solar and renewable energy projects and power generation plants.",
+      items: [{ name: "Step-up transformers", note: "Tell us the voltages and capacity" }],
+    },
+    {
+      name: "Special-purpose transformers",
+      description: "Depending on manufacturer availability and project specifications.",
+      items: list(
+        "Isolation transformers",
+        "Autotransformers",
+        "Dry-type transformers",
+        "Furnace transformers",
+        "Solar power transformers",
+        "Industrial control transformers",
+        "Voltage stabilisation transformers"
+      ),
+    },
+    {
+      name: "Transformer accessories",
+      description: "Availability and compatibility depend on the transformer design.",
+      items: list(
+        "High-voltage bushings",
+        "Low-voltage bushings",
+        "Terminal connectors",
+        "Cable termination kits",
+        "Surge arresters",
+        "Protective fuses",
+        "Buchholz relays",
+        "Pressure relief devices",
+        "Oil and winding temperature indicators",
+        "Magnetic oil level gauges",
+        "Cooling fans",
+        "Silica gel breathers",
+        "Transformer insulating oil",
+        "Gaskets and sealing materials"
+      ),
+    },
+  ],
+};
+
+const lugs: Category = {
+  slug: "cable-lugs",
+  title: "Cable lugs",
+  overview: [
+    "We supply copper, tinned copper, aluminium and bimetallic cable lugs for secure, dependable connections in distribution boards, switchgear, transformers, generators, control panels, busbars and industrial machinery.",
+  ],
+  orderNote:
+    "the conductor size and material (copper or aluminium), the cable construction (solid, stranded or flexible), the terminal hole size (such as M6, M8, M10 or M12), single or double hole, barrel length, straight or angled, indoor or outdoor use, and any standard you need.",
+  groups: [
+    {
+      name: "Copper cable lugs",
+      description: "For terminating copper conductors and connecting cables to electrical equipment.",
+      items: withNotes(
+        ["Standard copper cable lugs", ""],
+        ["Heavy-duty copper cable lugs", ""],
+        ["Copper tubular compression lugs", ""],
+        ["Tinned copper cable lugs", "Tin coating helps reduce oxidation and corrosion"],
+        ["Long-barrel copper cable lugs", ""],
+        ["Short-barrel copper cable lugs", ""],
+        ["Single-hole copper lugs", ""],
+        ["Double-hole copper lugs", ""],
+        ["Straight copper terminal lugs", ""],
+        ["Angled copper cable lugs", ""]
+      ).map(({ name, note }) => ({ name, note: note || undefined })),
+    },
+    {
+      name: "Aluminium and bimetallic lugs",
+      description:
+        "Aluminium lugs terminate aluminium conductors. Bimetallic lugs join an aluminium barrel to a copper palm for aluminium-to-copper connections.",
+      items: list("Aluminium cable lugs", "Bimetallic copper-aluminium cable lugs"),
+    },
+    {
+      name: "Heavy-duty industrial cable lugs",
+      description:
+        "For larger power conductors and demanding installations such as industrial transformers, generator connections and main distribution panels.",
+      items: [{ name: "Heavy-duty industrial cable lugs" }],
+    },
+    {
+      name: "Cable lug sizes",
+      description: "Catalogue sizes by conductor cross-section. Availability is confirmed when we quote.",
+      labelPrefix: "Cable lug",
+      items: list("6mm²", "10mm²", "16mm²", "25mm²", "35mm²", "50mm²", "70mm²", "95mm²", "120mm²", "150mm²", "185mm²", "240mm²", "300mm²", "400mm²"),
+    },
+  ],
+};
+
+const earthing: Category = {
+  slug: "earthing",
+  title: "Earthing materials",
+  overview: [
+    "We supply a comprehensive range of electrical earthing materials, grounding accessories and protective bonding solutions for residential buildings, commercial developments, industrial installations, transformer substations, telecommunications facilities and infrastructure projects.",
+    "Ask us for technical specifications, standards and product documentation for any item.",
+  ],
+  recommendation:
+    "Earthing requirements depend on the installation design and the applicable standards. Conductor sizes and electrode quantities should be calculated for each project, not chosen from a product list alone, and ground enhancement compounds do not replace correct electrode design and soil-resistivity assessment.",
+  groups: [
+    {
+      name: "Earth rods and electrodes",
+      description:
+        "Electrodes driven into the ground to connect an installation to the general mass of earth. Common diameters run from 12 to 25mm and common lengths from 1.2 to 3.0m. Available sizes vary by manufacturer.",
+      items: list(
+        "Copper-bonded earth rods",
+        "Solid copper earth rods",
+        "Stainless steel earth rods",
+        "Galvanised steel earth rods",
+        "Threaded earth rods",
+        "Non-threaded earth rods",
+        "Deep-driven earth electrodes",
+        "Earth rod extension rods",
+        "Earth rod coupling connectors",
+        "Earth rod driving heads",
+        "Earth rod driving studs",
+        "Earth rod driving spikes"
+      ),
+    },
+    {
+      name: "Earthing cables and copper conductors",
+      description:
+        "Low-impedance paths for fault currents. Common sizes run from 1.5mm² to 240mm², with larger sizes for industrial, commercial and substation work.",
+      items: list(
+        "Green and yellow PVC insulated earth cables",
+        "Bare copper earthing cables",
+        "Stranded copper earth conductors",
+        "Flexible copper earthing cables",
+        "Tinned copper earth cables",
+        "Single-core protective earth cables",
+        "Copper bonding conductors",
+        "High-flexibility copper grounding cables",
+        "Copper earth tapes",
+        "Copper earth strips"
+      ),
+    },
+    {
+      name: "Earthing clamps and connectors",
+      description:
+        "Secure connections between earth rods, conductors, metallic structures and other grounding components.",
+      items: list(
+        "Earth rod clamps",
+        "Copper earth clamps",
+        "Brass earth clamps",
+        "Stainless steel earth clamps",
+        "Cable-to-rod connectors",
+        "Rod-to-rod connectors",
+        "Cable-to-tape connectors",
+        "Parallel groove clamps",
+        "Universal bonding clamps",
+        "Pipe earthing clamps",
+        "Water pipe bonding clamps",
+        "Structural steel bonding clamps",
+        "Beam clamps",
+        "U-bolt earth clamps",
+        "Mechanical earth connectors"
+      ),
+    },
+    {
+      name: "Earth bars and main earthing terminals",
+      description:
+        "A central connection point for protective conductors and equipotential bonding. Common configurations run from 4-way to 20-way and larger.",
+      items: list(
+        "Main earthing bars",
+        "Copper earth bars",
+        "Tinned copper earth bars",
+        "Distribution board earth bars",
+        "Neutral and earth terminal bars",
+        "Equipotential bonding bars",
+        "Disconnecting earth bars",
+        "Testing earth bars",
+        "Insulated earth bars",
+        "Custom-designed copper earth bars",
+        "Earth bar mounting insulators",
+        "Earth bar terminal accessories"
+      ),
+    },
+    {
+      name: "Earth inspection pits and chambers",
+      description:
+        "Accessible points for inspecting, testing and maintaining underground earthing connections.",
+      items: list(
+        "Plastic earth inspection pits",
+        "Concrete earth inspection chambers",
+        "Heavy-duty inspection pits",
+        "Lightweight inspection chambers",
+        "Underground earth rod chambers",
+        "Earth testing chambers",
+        "Inspection pit covers",
+        "Adjustable inspection chambers",
+        "Earth rod access chambers",
+        "Inspection pit identification labels"
+      ),
+    },
+    {
+      name: "Earth plates and copper earthing tapes",
+      description:
+        "Additional electrode arrangements where the earthing design and site conditions require them.",
+      items: list(
+        "Copper earth plates",
+        "Copper-bonded earth plates",
+        "Galvanised steel earth plates",
+        "Solid copper earthing strips",
+        "Tinned copper earth tapes",
+        "Copper earthing flats",
+        "Earth grid conductors",
+        "Copper earth mesh",
+        "Substation grounding mats",
+        "Foundation earthing conductors"
+      ),
+    },
+    {
+      name: "Earthing backfill and ground enhancement",
+      description:
+        "Materials that improve the electrical characteristics of the soil around earth electrodes where site conditions require it.",
+      items: list(
+        "Bentonite earthing compound",
+        "Conductive ground enhancement compounds",
+        "FurseCEM conductive aggregate",
+        "Conductive concrete",
+        "Earthing backfill compounds",
+        "Soil conditioning materials for earthing",
+        "Corrosion-compatible electrode backfill materials"
+      ),
+    },
+    {
+      name: "Equipotential bonding materials",
+      description:
+        "Connect conductive parts together to reduce dangerous voltage differences during electrical faults.",
+      items: list(
+        "Main equipotential bonding conductors",
+        "Supplementary bonding conductors",
+        "Copper bonding cables",
+        "Flexible copper bonding braids",
+        "Tinned copper bonding braids",
+        "Metallic pipe bonding clamps",
+        "Structural steel bonding connectors",
+        "Cable tray bonding jumpers",
+        "Flexible bonding straps",
+        "Door bonding straps",
+        "Equipment bonding links",
+        "Water installation bonding clamps",
+        "HVAC bonding accessories",
+        "Cable gland bonding accessories"
+      ),
+    },
+    {
+      name: "Lightning protection and earthing accessories",
+      description:
+        "Air terminals, down conductors, bonding accessories and earth termination arrangements for lightning protection systems.",
+      items: list(
+        "Copper lightning air terminals",
+        "Stainless steel air terminals",
+        "Aluminium air terminals",
+        "Copper down conductors",
+        "Aluminium down conductors",
+        "Lightning protection conductor clips",
+        "Conductor holders",
+        "Test clamps",
+        "Inspection joints",
+        "Lightning protection connectors",
+        "Roof conductor holders",
+        "Flat tape connectors",
+        "Cross connectors",
+        "Down conductor saddles",
+        "Lightning protection earth rods",
+        "Lightning protection inspection pits",
+        "Lightning protection bonding clamps"
+      ),
+    },
+    {
+      name: "Earthing for distribution boards and control panels",
+      description:
+        "Protective earthing and bonding inside electrical panels and distribution systems.",
+      items: list(
+        "Protective earth terminal blocks",
+        "DIN rail earth terminals",
+        "Copper earth terminal bars",
+        "Panel earth bonding studs",
+        "Earth terminal connectors",
+        "Protective earth distribution blocks",
+        "Earth bonding jumpers",
+        "Panel bonding cables",
+        "Grounding terminal connectors",
+        "Earth bar insulation supports",
+        "Earth bar mounting brackets",
+        "Panel earth identification labels",
+        "Copper earth links",
+        "Cable gland earth plates",
+        "Protective conductor terminal accessories"
+      ),
+    },
+    {
+      name: "Earthing for transformers and generators",
+      description:
+        "Grounding materials for transformer and generator installations, which need carefully engineered fault-current paths. Transformer neutral earthing, equipment earthing and lightning protection earthing must be designed as an integrated system where the design requires it.",
+      items: list(
+        "Transformer neutral earthing conductors",
+        "Copper earth bars",
+        "Copper earth tapes",
+        "Copper-bonded earth rods",
+        "Earth electrode connectors",
+        "Transformer tank bonding cables",
+        "Generator frame earthing cables",
+        "Neutral grounding accessories",
+        "Substation earth grid conductors",
+        "Flexible copper bonding braids",
+        "Earth inspection pits",
+        "Earth disconnecting links",
+        "Earth bar connectors",
+        "Grounding clamps",
+        "Cable gland bonding accessories"
+      ),
+    },
+    {
+      name: "Earthing testing and measurement equipment",
+      description:
+        "Equipment for verifying that installed earthing systems meet their design and safety requirements.",
+      items: list(
+        "Digital earth resistance testers",
+        "Earth ground clamp testers",
+        "Soil resistivity testers",
+        "Four-terminal earth resistance testers",
+        "Earth continuity testers",
+        "Digital insulation resistance testers",
+        "Multifunction electrical installation testers",
+        "Earth test leads",
+        "Earth testing spikes",
+        "Auxiliary earth electrodes",
+        "Earth test clamps",
+        "Grounding system monitoring accessories"
+      ),
+    },
+  ],
+};
+
+const overhead: Category = {
+  slug: "overhead",
+  title: "Overhead materials",
+  overview: [
+    "We supply overhead electrical installation materials for power distribution networks, electrification, utility infrastructure, commercial development and industrial installations.",
+    "Tell us your project requirements and we will quote for the materials you need.",
+  ],
+  groups: [
+    {
+      name: "Overhead line materials",
+      items: list(
+        "Overhead line conductors and accessories",
+        "Electrical insulators and insulator fittings",
+        "Cable connectors, clamps and lugs",
+        "Crossarms and line hardware",
+        "Lightning arresters and surge protection",
+        "Drop-out fuses and fuse accessories",
+        "Stay sets, guy wires and accessories",
+        "Earthing and grounding materials",
+        "Distribution protection and switching equipment",
+        "Electrical poles and installation accessories"
+      ),
     },
   ],
 };
@@ -428,11 +839,82 @@ const power: Category = {
 const switches: Category = {
   slug: "switches-and-sockets",
   title: "Switches and sockets",
-  overview: ["Everyday wiring accessories for homes, offices and commercial buildings."],
+  overview: [
+    "We supply electrical switches, socket outlets, wiring accessories and smart control products for homes, offices, hotels, shopping complexes, industrial facilities and modern smart homes.",
+    "Ask us about ratings, finishes, colours and configurations for any item.",
+  ],
+  recommendation:
+    "Choose switches and sockets with ratings that suit the load they will control or supply, and confirm the exact voltage, current rating and IP rating on the manufacturer's datasheet. Installation should be carried out by qualified electrical personnel.",
   groups: [
     {
-      name: "Switches, sockets and plugs",
-      items: list("Switches", "Sockets", "Plugs", "Other wiring accessories"),
+      name: "Electrical switches",
+      items: list(
+        "One-gang one-way switch",
+        "One-gang two-way switch",
+        "Two-gang switch",
+        "Three-gang and four-gang switches",
+        "Intermediate switches",
+        "Bell push switches",
+        "Dimmer switches",
+        "Double-pole switches",
+        "Weatherproof switches"
+      ),
+      recommendation:
+        "LED lamps must be compatible with the dimmer to prevent flickering, buzzing and unstable operation. Weatherproof switches are rated by IP level (for example IP55, IP65 or IP66), so choose one that suits the environment.",
+    },
+    {
+      name: "Socket outlets",
+      items: list(
+        "13A single socket outlet",
+        "13A double socket outlet",
+        "15A and 16A socket outlets",
+        "20A socket outlets",
+        "32A industrial socket outlets",
+        "USB charging socket outlets",
+        "Television and satellite outlets",
+        "RJ45 data and network outlets",
+        "Telephone outlets",
+        "Floor box socket outlets"
+      ),
+      recommendation:
+        "The socket, plug and circuit protection must be correctly matched. For USB sockets, choose models with verified charging output and electrical safety certification.",
+    },
+    {
+      name: "Smart switches and controls",
+      items: list(
+        "Wi-Fi smart switch",
+        "Touch-sensitive switch",
+        "Smart dimmer switch",
+        "Zigbee smart switch",
+        "Bluetooth smart switch",
+        "Motion sensor switch",
+        "Remote-control switch",
+        "Smart curtain switch",
+        "Smart scene switch",
+        "Smart fan controller"
+      ),
+      recommendation:
+        "Before buying, check Wi-Fi frequency compatibility (2.4GHz where required), whether a neutral wire is needed, the maximum switching load, LED compatibility, app compatibility and any hub requirement.",
+    },
+    {
+      name: "Special-purpose switches",
+      items: list(
+        "Cooker control switch",
+        "Water heater switch",
+        "Fan isolator switch",
+        "Air conditioner isolator",
+        "Pull-cord switch",
+        "Emergency stop switch",
+        "Key switch",
+        "Selector switch",
+        "Rotary switch",
+        "Push button switch",
+        "Limit switch",
+        "Pressure switch",
+        "Timer switch",
+        "Photocell switch",
+        "Motion detector"
+      ),
     },
   ],
 };
@@ -498,10 +980,12 @@ const waterproofing: Category = {
 export const categories: Category[] = [
   conduit,
   wires,
-  { slug: "earthing", title: "Earthing materials", comingSoon: true },
-  { slug: "protection", title: "Protection materials", comingSoon: true },
+  lugs,
+  earthing,
+  protection,
+  transformers,
   power,
-  { slug: "overhead", title: "Overhead materials", comingSoon: true },
+  overhead,
   switches,
   lighting,
   waterproofing,

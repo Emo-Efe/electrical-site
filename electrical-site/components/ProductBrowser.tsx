@@ -67,6 +67,13 @@ export default function ProductBrowser({ images = {}, galleries = {} }: Props) {
           </p>
         )}
 
+        {category.orderNote && (
+          <p className="mt-5 max-w-3xl border-l-4 border-[#1B9AD6] bg-[#EEF1F5] p-4">
+            <span className="font-semibold">For an accurate quotation, tell us: </span>
+            {category.orderNote}
+          </p>
+        )}
+
         {gallery.length > 0 && (
           <div className="mt-8">
             <h3 className="text-xl font-semibold">Gallery</h3>
