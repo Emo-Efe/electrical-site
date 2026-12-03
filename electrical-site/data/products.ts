@@ -2,15 +2,11 @@
 // To add a product: add an item to a group. To add a category: add it to the
 // categories list at the bottom. Categories with comingSoon: true show a
 // "list coming soon" message with a quote button instead of products.
+// Photos are picked up automatically, so no code edits are needed:
+//  - Wires and cables: one photo per section in public/images/products/
+//  - Every other category: a gallery in public/images/gallery/<category-slug>/
 
-
-import Image from "next/image";
-
-export type Item = {
-  name: string;
-  note?: string;
-  image?: string;
-};
+export type Item = { name: string; note?: string };
 
 export type Group = {
   name: string;
@@ -30,7 +26,13 @@ export type Category = {
   recommendation?: string;
   groups?: Group[];
   comingSoon?: boolean;
+  /** Show a photo beside each section (used by Wires and cables only) */
+  groupImages?: boolean;
 };
+
+export function slugify(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
 
 const mm = (...sizes: number[]): Item[] => sizes.map((s) => ({ name: `${s}mm` }));
 const list = (...names: string[]): Item[] => names.map((name) => ({ name }));
@@ -52,7 +54,7 @@ const conduit: Category = {
       description:
         "Non-metallic protective pipes that house and protect electrical cables against physical damage, moisture and external interference. Widely used in residential, commercial and industrial installations.",
       labelPrefix: "PVC rigid conduit",
-      items: mm(16, 20, 25, 32, 40, 50),
+      items: mm(16, 20, 25, 32, 38, 40, 50),
       specs: [
         "Material: unplasticised PVC (uPVC), rigid, with a smooth internal bore",
         "Non-conductive",
@@ -349,7 +351,6 @@ const conduit: Category = {
         ["Terminal blocks", "Connecting electrical conductors"],
         ["Connector strips", "Secure conductor connections"],
         ["Cable lugs", "Cable termination"],
-        ["Copper lugs", "Copper conductor termination"],
         ["Aluminium lugs", "Aluminium conductor termination"],
         ["Bi-metallic lugs", "Connecting aluminium conductors to copper-compatible terminals"],
         ["Cable ferrules", "Terminating stranded conductors"],
@@ -368,6 +369,7 @@ const conduit: Category = {
 const wires: Category = {
   slug: "wires-and-cables",
   title: "Wires and cables",
+  groupImages: true,
   overview: [
     "We supply building wires and a wide range of power and control cables for residential, commercial and industrial projects.",
     "Cable sizes, core counts and specifications are confirmed against the individual item supplied. Send us your cable schedule or requirements and we will quote.",
@@ -444,14 +446,17 @@ const lighting: Category = {
       name: "Lighting",
       items: list(
         "LED lighting",
-        "Decorative Lighting",
+        "Indoor fittings",
+        "Outdoor fittings",
+        "Decorative lighting",
         "Smart lighting (selected products)"
       ),
     },
   ],
 };
 
-
+// CONFIRM WITH CLIENT: Top Shield TS-615 and TS 202 come from public product
+// listings, not from the client. Remove any product he does not stock.
 const waterproofing: Category = {
   slug: "purechem-waterproofing",
   title: "Purechem waterproofing",

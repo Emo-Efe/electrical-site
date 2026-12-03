@@ -1,17 +1,23 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
-import { categories } from "@/data/products";
+import Gallery, { type GalleryImage } from "@/components/Gallery";
+import { categories, slugify } from "@/data/products";
 
-const slugify = (s: string) =>
-  s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+type Props = {
+  /** Section photos, used only by categories with groupImages (Wires and cables) */
+  images?: Record<string, string>;
+  /** Gallery photos for each category, keyed by category slug */
+  galleries?: Record<string, GalleryImage[]>;
+};
 
-export default function ProductBrowser() {
+export default function ProductBrowser({ images = {}, galleries = {} }: Props) {
   const [activeSlug, setActiveSlug] = useState(categories[0].slug);
   const [selected, setSelected] = useState<Record<string, string>>({}); // key -> label
   const category = categories.find((c) => c.slug === activeSlug) ?? categories[0];
+  const gallery = galleries[category.slug] ?? [];
 
   function toggle(key: string, label: string) {
     setSelected((prev) => {
@@ -61,9 +67,22 @@ export default function ProductBrowser() {
           </p>
         )}
 
+        {gallery.length > 0 && (
+          <div className="mt-8">
+            <h3 className="text-xl font-semibold">Gallery</h3>
+            <div className="mt-4">
+              <Gallery images={gallery} />
+            </div>
+          </div>
+        )}
+
         {category.comingSoon && (
-          <div className="mt-6 max-w-2xl rounded bg-[#EEF1F5] p-6">
-            <p className="font-semibold">The full list for this category is being added.</p>
+          <div className="mt-8 max-w-2xl rounded bg-[#EEF1F5] p-6">
+            <p className="font-semibold">
+              {gallery.length > 0
+                ? "Interested in any of these?"
+                : "The full list for this category is being added."}
+            </p>
             <p className="mt-2 text-[#0F1B2D]/75">
               Tell us what you need and we will send you a quotation.
             </p>
@@ -94,78 +113,103 @@ export default function ProductBrowser() {
           </nav>
         )}
 
-        {category.groups?.map((g) => (
-          <div key={g.name} id={`g-${slugify(g.name)}`} className="mt-12 scroll-mt-24">
-            <h3 className="border-l-4 border-[#F5C400] pl-3 text-xl font-semibold">{g.name}</h3>
-            {g.description && (
-              <p className="mt-2 max-w-3xl text-[#0F1B2D]/75">{g.description}</p>
-            )}
+        {category.groups?.map((g) => {
+          const groupImage = category.groupImages ? images[slugify(g.name)] : undefined;
+          return (
+            <div key={g.name} id={`g-${slugify(g.name)}`} className="mt-12 scroll-mt-24">
+              <h3 className="border-l-4 border-[#F5C400] pl-3 text-xl font-semibold">{g.name}</h3>
 
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {g.items.map((item) => {
-                const key = `${category.slug}|${g.name}|${item.name}`;
-                const label = g.labelPrefix ? `${g.labelPrefix}, ${item.name}` : item.name;
-                const checked = Boolean(selected[key]);
-                return (
-                  <li key={key}>
-                    <label
-                      className={`flex cursor-pointer items-start gap-3 rounded border p-3 ${
-                        checked
-                          ? "border-[#1B9AD6] bg-[#1B9AD6]/10"
-                          : "border-[#0F1B2D]/20 hover:bg-[#EEF1F5]"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggle(key, label)}
-                        className="mt-1 h-4 w-4 accent-[#1B9AD6]"
+              {(g.description || groupImage) && (
+                <div
+                  className={
+                    groupImage
+                      ? "mt-3 grid gap-5 md:grid-cols-[260px_1fr] md:items-start"
+                      : "mt-2"
+                  }
+                >
+                  {groupImage && (
+                    <div className="relative aspect-[4/3] overflow-hidden rounded bg-[#EEF1F5]">
+                      <Image
+                        src={groupImage}
+                        alt={g.name}
+                        fill
+                        sizes="(min-width: 768px) 260px, 100vw"
+                        className="object-cover"
                       />
-                      <span>
-                        <span className="block font-medium">{item.name}</span>
-                        {item.note && (
-                          <span className="block text-sm text-[#0F1B2D]/65">{item.note}</span>
-                        )}
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
+                    </div>
+                  )}
+                  {g.description && (
+                    <p className="max-w-3xl text-[#0F1B2D]/75">{g.description}</p>
+                  )}
+                </div>
+              )}
 
-            {(g.specs || g.applications || g.recommendation) && (
-              <details className="mt-4 rounded bg-[#EEF1F5] p-4">
-                <summary className="cursor-pointer font-semibold">Specifications and uses</summary>
-                {g.specs && (
-                  <>
-                    <h4 className="mt-4 font-semibold">Specifications</h4>
-                    <ul className="mt-1 list-disc space-y-1 pl-5 text-[#0F1B2D]/80">
-                      {g.specs.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {g.applications && (
-                  <>
-                    <h4 className="mt-4 font-semibold">Common uses</h4>
-                    <ul className="mt-1 list-disc space-y-1 pl-5 text-[#0F1B2D]/80">
-                      {g.applications.map((a) => (
-                        <li key={a}>{a}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {g.recommendation && (
-                  <p className="mt-4 text-[#0F1B2D]/80">
-                    <span className="font-semibold">Recommendation: </span>
-                    {g.recommendation}
-                  </p>
-                )}
-              </details>
-            )}
-          </div>
-        ))}
+              <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {g.items.map((item) => {
+                  const key = `${category.slug}|${g.name}|${item.name}`;
+                  const label = g.labelPrefix ? `${g.labelPrefix}, ${item.name}` : item.name;
+                  const checked = Boolean(selected[key]);
+                  return (
+                    <li key={key}>
+                      <label
+                        className={`flex cursor-pointer items-start gap-3 rounded border p-3 ${
+                          checked
+                            ? "border-[#1B9AD6] bg-[#1B9AD6]/10"
+                            : "border-[#0F1B2D]/20 hover:bg-[#EEF1F5]"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggle(key, label)}
+                          className="mt-1 h-4 w-4 accent-[#1B9AD6]"
+                        />
+                        <span>
+                          <span className="block font-medium">{item.name}</span>
+                          {item.note && (
+                            <span className="block text-sm text-[#0F1B2D]/65">{item.note}</span>
+                          )}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {(g.specs || g.applications || g.recommendation) && (
+                <details className="mt-4 rounded bg-[#EEF1F5] p-4">
+                  <summary className="cursor-pointer font-semibold">Specifications and uses</summary>
+                  {g.specs && (
+                    <>
+                      <h4 className="mt-4 font-semibold">Specifications</h4>
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-[#0F1B2D]/80">
+                        {g.specs.map((s) => (
+                          <li key={s}>{s}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {g.applications && (
+                    <>
+                      <h4 className="mt-4 font-semibold">Common uses</h4>
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-[#0F1B2D]/80">
+                        {g.applications.map((a) => (
+                          <li key={a}>{a}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {g.recommendation && (
+                    <p className="mt-4 text-[#0F1B2D]/80">
+                      <span className="font-semibold">Recommendation: </span>
+                      {g.recommendation}
+                    </p>
+                  )}
+                </details>
+              )}
+            </div>
+          );
+        })}
       </section>
 
       <p className="mt-14 max-w-3xl text-sm text-[#0F1B2D]/65">
